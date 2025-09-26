@@ -1,0 +1,161 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.1">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.0px 'Helvetica Neue'}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.0px 'Helvetica Neue'; min-height: 15.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="da"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1">&lt;meta charset="utf-8"/&gt;</p>
+<p class="p1">&lt;meta name="viewport" content="width=device-width, initial-scale=1"/&gt;</p>
+<p class="p1">&lt;title&gt;Inventar &amp; Flyttekasser&lt;/title&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;!-- QR + Stregkode --&gt;</p>
+<p class="p1">&lt;script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"&gt;&lt;/script&gt;</p>
+<p class="p1">&lt;script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"&gt;&lt;/script&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;!-- Styling (kortet ned for overskuelighed, du kan tilføje mere hvis ønsket) --&gt;</p>
+<p class="p1">&lt;style&gt;</p>
+<p class="p1">body { margin:0; font-family: Arial, sans-serif; background:#f6f7fb; color:#111; }</p>
+<p class="p1">header { background:#0b1022; color:white; padding:12px; position:sticky; top:0; }</p>
+<p class="p1">.tabs { display:flex; gap:8px; flex-wrap:wrap; }</p>
+<p class="p1">.tab { padding:6px 12px; border-radius:999px; background:#111827; color:white; text-decoration:none; cursor:pointer; }</p>
+<p class="p1">.tab.active { background:#0284c7; }</p>
+<p class="p1">main { padding:16px; }</p>
+<p class="p1">.card { background:white; border:1px solid #ddd; border-radius:12px; padding:16px; margin:12px 0; }</p>
+<p class="p1">.hidden { display:none; }</p>
+<p class="p1">#qrcode, #barcode { margin:10px 0; }</p>
+<p class="p1">@media print {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>@page { size: 62mm 24mm; margin:1mm; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>body * { display:none; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>#printBatch { display:block; }</p>
+<p class="p1">}</p>
+<p class="p1">&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;header&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;nav class="tabs" id="tabs"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;a class="tab active" data-tab="addbox"&gt;Ny kasse&lt;/a&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;a class="tab" data-tab="additem"&gt;Tilføj ting&lt;/a&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;a class="tab" data-tab="list"&gt;Oversigt&lt;/a&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;a class="tab" data-tab="scan"&gt;Scan&lt;/a&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;a class="tab" data-tab="trash"&gt;Papirkurv&lt;/a&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;a class="tab" data-tab="settings"&gt;Indstillinger&lt;/a&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/nav&gt;</p>
+<p class="p1">&lt;/header&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;main&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Ny kasse --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;section id="addbox" class="card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;h2&gt;Ny kasse&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;input id="boxLabel" placeholder="fx KØKKEN #1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button id="createBox"&gt;Opret kasse&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="labelArea" class="hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h3&gt;Label (Brother 24mm)&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="qrcode"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;svg id="barcode"&gt;&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;&lt;button id="printBtn"&gt;Print label&lt;/button&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Tilføj ting --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;section id="additem" class="card hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;h2&gt;Tilføj ting&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;input id="itemName" placeholder="Genstandens navn"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button id="addItem"&gt;Tilføj&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Oversigt --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;section id="list" class="card hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;h2&gt;Oversigt&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="allList"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Scan --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;section id="scan" class="card hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;h2&gt;Scan&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;input id="manualScan" placeholder="Skriv/scan KAS-XXXX"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button id="lookup"&gt;Slå op&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="boxDetails"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Papirkurv --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;section id="trash" class="card hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;h2&gt;Papirkurv&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="trashList"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Indstillinger --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;section id="settings" class="card hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;h2&gt;Indstillinger&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;p&gt;(Her kan du tilføje logo, Google Sheets osv.)&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/section&gt;</p>
+<p class="p1">&lt;/main&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;div id="printBatch"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1">const $=s=&gt;document.querySelector(s), $$=s=&gt;document.querySelectorAll(s);</p>
+<p class="p1">const sections=['addbox','additem','list','scan','trash','settings'];</p>
+<p class="p2"><br></p>
+<p class="p1">function showTab(tab){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>sections.forEach(id =&gt; $('#'+id).classList.toggle('hidden', id!==tab));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>$$('#tabs .tab').forEach(t=&gt;t.classList.toggle('active', t.dataset.tab===tab));</p>
+<p class="p1">}</p>
+<p class="p1">document.querySelectorAll('#tabs .tab').forEach(tab=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">  </span>tab.addEventListener('click',()=&gt;showTab(tab.dataset.tab));</p>
+<p class="p1">});</p>
+<p class="p2"><br></p>
+<p class="p1">let boxes=[], items=[];</p>
+<p class="p2"><br></p>
+<p class="p1">function uid(){ return 'KAS-'+Math.random().toString(36).substr(2,5).toUpperCase(); }</p>
+<p class="p2"><br></p>
+<p class="p1">$('#createBox').addEventListener('click',()=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const id=uid(), label=$('#boxLabel').value.trim()||'Kasse';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const box={id,label};</p>
+<p class="p1"><span class="Apple-converted-space">  </span>boxes.push(box);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>$('#labelArea').classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>$('#qrcode').innerHTML='';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>new QRCode($('#qrcode'),{text:box.id,width:120,height:120});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>JsBarcode('#barcode', box.id,{width:2,height:60});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>renderList();</p>
+<p class="p1">});</p>
+<p class="p2"><br></p>
+<p class="p1">$('#addItem').addEventListener('click',()=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const name=$('#itemName').value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!name) return;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>items.push({name});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>$('#itemName').value='';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>renderList();</p>
+<p class="p1">});</p>
+<p class="p2"><br></p>
+<p class="p1">function renderList(){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>$('#allList').innerHTML=boxes.map(b=&gt;`&lt;div&gt;&lt;b&gt;${b.label}&lt;/b&gt; (${b.id})&lt;/div&gt;`).join('')+</p>
+<p class="p1"><span class="Apple-converted-space">    </span>items.map(i=&gt;`&lt;div&gt;- ${i.name}&lt;/div&gt;`).join('');</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">$('#lookup').addEventListener('click',()=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const id=$('#manualScan').value.trim().toUpperCase();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const box=boxes.find(b=&gt;b.id===id);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>$('#boxDetails').innerHTML=box?`&lt;b&gt;${box.label}&lt;/b&gt; (${box.id})`:'Ikke fundet';</p>
+<p class="p1">});</p>
+<p class="p2"><br></p>
+<p class="p1">$('#printBtn').addEventListener('click',()=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">  </span>window.print();</p>
+<p class="p1">});</p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
